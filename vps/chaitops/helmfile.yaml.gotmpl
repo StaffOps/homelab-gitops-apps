@@ -1,8 +1,10 @@
 # chaitops on the VPS k3s: an OpenAI-compatible gateway (agent-api) in front of the Claude Code CLI (claude-runner),
-# backed by the owner's personal Claude subscription. Internal only, never published (ADR-0003/0012 of chaitops):
-# Hermes on the host calls agent-api at its fixed ClusterIP 10.43.100.10:8000 and 9router (namespace edge) uses it as
-# a provider. Releases: agent-api and claude-runner (staffops/generic); chaitops-raw = SecretStore, ExternalSecrets
-# and NetworkPolicies (bedag/raw, one file per object).
+# backed by the owner's personal Claude subscription. Internal (ADR-0003/0012 of chaitops): Hermes on the host calls
+# agent-api at its fixed ClusterIP 10.43.100.10:8000 and 9router (namespace edge) uses it as a provider. One public
+# exception (owner's decision, 2026-12-29): pslab.<domain> for the owner's iOS app, /v1 only, behind a required
+# client certificate and the app's own API key, rate-limited (chaitops-raw/resources/ingress-pslab.yaml).
+# Releases: agent-api and claude-runner (staffops/generic); chaitops-raw = SecretStore, ExternalSecrets,
+# NetworkPolicies and the pslab.<domain> Ingress with its TLSOption and Middlewares (bedag/raw, one file per object).
 repositories:
     - name: staffops
       url: https://staffops.github.io/helm-charts

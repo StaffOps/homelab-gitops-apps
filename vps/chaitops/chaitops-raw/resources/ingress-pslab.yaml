@@ -1,0 +1,34 @@
+# pslab.<domain>: the owner's iOS app to agent-api (OpenAI-compatible /v1). The one public entry to chaitops (owner's
+# decision, 2026-12-29). Gates: the client certificate (TLSOption pslab-mtls, checked in the handshake) and the
+# app's own Bearer key in API_KEYS (AUTH_REQUIRED). No Authelia: forwardAuth is a browser session, a native app has
+# none. Only /v1 is routed: /healthz and the unauthenticated /metrics stay internal.
+# DNS: a new name, so external-dns creates it as a CNAME to the VPS like the existing names (the wildcard
+# *.<domain> points at the k8s01 LAN Gateway).
+- apiVersion: networking.k8s.io/v1
+  kind: Ingress
+  metadata:
+      name: pslab
+      annotations:
+          cert-manager.io/cluster-issuer: {{ .Values.ingress.clusterIssuer }}
+          external-dns.alpha.kubernetes.io/hostname: pslab.{{ .Values.domain }}
+          external-dns.alpha.kubernetes.io/target: personal-agent.{{ .Values.domain }}
+          traefik.ingress.kubernetes.io/router.entrypoints: websecure
+          traefik.ingress.kubernetes.io/router.tls.options: chaitops-pslab-mtls@kubernetescrd
+          traefik.ingress.kubernetes.io/router.middlewares: chaitops-pslab-ratelimit@kubernetescrd,chaitops-pslab-inflight@kubernetescrd
+  spec:
+      ingressClassName: {{ .Values.ingress.className }}
+      tls:
+          - secretName: pslab-tls
+            hosts:
+                - pslab.{{ .Values.domain }}
+      rules:
+          - host: pslab.{{ .Values.domain }}
+            http:
+                paths:
+                    - path: /v1
+                      pathType: Prefix
+                      backend:
+                          service:
+                              name: agent-api
+                              port:
+                                  name: http
