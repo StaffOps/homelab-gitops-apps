@@ -1,0 +1,24 @@
+# Limits of pslab.<domain> (the iOS app), counted for the whole host, not per client IP: agent-api has
+# MAX_CONCURRENT_REQUESTS shared with Hermes, 9router and the crons, so the app may hold at most one of them.
+# pslab-ratelimit: 60 requests per minute, burst 10 (429 above). pslab-inflight: 1 request at a time (429 while one
+# is running; a streamed answer counts until it ends).
+- apiVersion: traefik.io/v1alpha1
+  kind: Middleware
+  metadata:
+      name: pslab-ratelimit
+  spec:
+      rateLimit:
+          average: 60
+          period: 1m
+          burst: 10
+          sourceCriterion:
+              requestHost: true
+- apiVersion: traefik.io/v1alpha1
+  kind: Middleware
+  metadata:
+      name: pslab-inflight
+  spec:
+      inFlightReq:
+          amount: 1
+          sourceCriterion:
+              requestHost: true

@@ -1,0 +1,14 @@
+# mTLS on pslab.<domain>: the TLS handshake fails unless the client presents a certificate signed by the PSLab Client
+# CA (externalsecret-pslab-client-ca.yaml), so nothing without it reaches a router, a middleware or agent-api.
+# Referenced by ingress-pslab.yaml as chaitops-pslab-mtls@kubernetescrd.
+- apiVersion: traefik.io/v1alpha1
+  kind: TLSOption
+  metadata:
+      name: pslab-mtls
+  spec:
+      minVersion: VersionTLS12
+      sniStrict: true
+      clientAuth:
+          secretNames:
+              - pslab-client-ca
+          clientAuthType: RequireAndVerifyClientCert

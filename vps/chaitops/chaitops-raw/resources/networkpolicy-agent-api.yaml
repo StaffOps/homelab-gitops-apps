@@ -1,5 +1,6 @@
-# agent-api: in 8000 from the host (Hermes, seen from pods as host.ip), from 9router (namespace edge) and from Alloy
-# (namespace monitoring, /metrics); out only to claude-runner and DNS.
+# agent-api: in 8000 from the host (Hermes, seen from pods as host.ip), from 9router (namespace edge), from Alloy
+# (namespace monitoring, /metrics) and from Traefik (kube-system, the pslab.<domain> Ingress); out only to
+# claude-runner and DNS.
 - apiVersion: networking.k8s.io/v1
   kind: NetworkPolicy
   metadata:
@@ -23,6 +24,13 @@
                 - namespaceSelector:
                       matchLabels:
                           kubernetes.io/metadata.name: monitoring
+                # pslab.<domain> (ingress-pslab.yaml): Traefik, the k3s add-on
+                - namespaceSelector:
+                      matchLabels:
+                          kubernetes.io/metadata.name: kube-system
+                  podSelector:
+                      matchLabels:
+                          app.kubernetes.io/name: traefik
             ports:
                 - port: 8000
                   protocol: TCP
